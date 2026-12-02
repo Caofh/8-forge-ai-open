@@ -6,6 +6,8 @@
 
 Built with **Electron + Vue 3 + Vite + TypeScript**.
 
+**Official website:** https://tpdoc.cn/8ForgeAi/introduction
+
 ---
 
 ## Highlights
