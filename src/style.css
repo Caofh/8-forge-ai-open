@@ -1,0 +1,445 @@
+:root {
+  /* Typography — root min 14px; scales up mildly when the window grows (see root-font-scale.ts) */
+  --font-size-root: 14px;
+  --text-2xs: 12px;
+  --text-xs: 12px;
+  --text-sm: 12px;
+  --text-md: 12px;
+  --text-base: 13px;
+  --text-lg: 12.5px;
+  --text-xl: 15px;
+  --text-2xl: 17px;
+
+  /* Typography */
+  --font-ui: 'DM Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-display: 'Newsreader', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STZhongsong', 'STSong', Georgia, serif;
+  --font-reading: 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  /* CJK-first stack: Chromium/Electron caret metrics follow the primary face */
+  --font-input: 'Noto Sans SC', var(--font-ui);
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace;
+
+  /*
+   * 文档正文 / 标题：在阅读栈与标题栈前加一个「只提供度量、不提供字形」的面。
+   *
+   * 为什么需要它 —— 光标（caret）为什么看起来比汉字偏低：
+   *   浏览器的 caret 恒等于「em 盒」（高 = A+D，纵向居中于行盒），因此
+   *       caret 中线 ≡ 行盒中线 （与字体无关，实测确认）
+   *   而 caret 的**高度**与行盒的 A/D 取自字体栈**首位**字体（即便它一个字形都不画）；
+   *   汉字字形却由**回退字体**绘制（本机 = Noto Serif SC / Songti SC）。
+   *   汉字墨迹落在表意字面框内：中线在 baseline 上方 ≈0.43em，而 Newsreader
+   *   （A−D = 0.48em）给的行盒让 caret 中线只到 baseline 上方 ≈0.27em
+   *   ⇒ 实测 caret 比汉字墨迹**低 2.25px**（正文）/ 3.25px（h1、标题框）—— 即用户看到的现象。
+   *
+   * 修法：让行盒度量贴合汉字字面框，而**不动任何字形**：
+   *   · 选一个零覆盖字体当栈首（Apple Braille / Zapf Dingbats 都不含拉丁与汉字，
+   *     故所有字形照旧回退给后面的 Newsreader / Noto Serif SC，字形逐像素不变）；
+   *   · 用 ascent/descent-override 把它的度量改成 A−D = 0.70em（≈ 汉字墨迹高度），
+   *     A+D 保持 1.0em ⇒ caret 高度不变。
+   *   实测：Δ 由 2.25~3.25px 收敛到 ≤0.25px（亚像素），逐字字形偏差 0px，
+   *   块级元素位置与文档总高完全不变（不回流）；代价是文字整体上移 2~3.5px（对齐本身）。
+   *   验证脚本见本次提交前的实测记录；参数扫描与端到端验收均已跑过。
+   *
+   * 降级：非 macOS 上这两个 local() 都取不到 → 该 @font-face 失效 → 家族回退到
+   *   后面第一个能匹配的无衬线栈，行为与今天完全一致，不会有副作用。
+   */
+  /*
+   * 正文（三种编辑模式共用）改用无衬线：原先的 Newsreader / Noto Serif SC 是书刊衬线栈，
+   * 在 13~14px 的屏幕正文里笔画偏细、字面偏小，读起来松散。
+   * 现在换成语义上「屏幕阅读」的无衬线栈（拉丁走 DM Sans，汉字走 Noto Sans SC / PingFang SC），
+   * 与标题（--font-doc-display 仍是衬线）形成「衬线标题 + 无衬线正文」的对照。
+   * 栈首仍保留 DocCaretMetrics —— 它只提供度量、不提供字形，caret 与汉字的对齐方式不变。
+   */
+  --font-doc-reading: 'DocCaretMetrics', 'DM Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-doc-display: 'DocCaretMetrics', 'Newsreader', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STZhongsong', 'STSong', Georgia, serif;
+
+  font-family: var(--font-ui);
+  line-height: 1.52;
+  font-weight: 500;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+
+  /* Warm cream palette */
+  --bg-base: #faf9f6;
+  --bg: #f3f0ea;
+  --bg-deep: #ebe6de;
+  --surface: #fdfcfa;
+  --surface-raised: #ffffff;
+
+  /* Rich warm text hierarchy */
+  --text-heading: #1c1814;
+  --text: #2c2722;
+  --text-reading: #3a342c;
+  --text-secondary: #5c544a;
+  --text-muted: #857c72;
+  --text-faint: #a39a90;
+  --text-link: #8f6b42;
+  --text-link-hover: #735535;
+
+  --border: rgba(158, 142, 122, 0.2);
+  --border-strong: rgba(138, 122, 102, 0.32);
+
+  --primary: #b8956a;
+  --primary-hover: #9a7d58;
+  --primary-light: rgba(184, 149, 106, 0.14);
+  --primary-ring: rgba(184, 149, 106, 0.38);
+
+  /* 搜索命中（⌘/Ctrl+F）：普通命中 / 当前命中的唯一配色来源。
+     Highlight API 选择器无法使用 var() 之外的继承，故在此集中定义；
+     富文本与源码模式走类名，同样引这两个值，两边不会各自漂移。 */
+  --search-hit: rgba(255, 213, 79, 0.42);
+  --search-hit-active: rgba(240, 173, 78, 0.95);
+  --search-hit-active-text: #1c1814;
+
+  --neu-light: rgba(255, 252, 247, 0.92);
+  --neu-dark: rgba(168, 150, 130, 0.24);
+  --neu-dark-strong: rgba(140, 125, 108, 0.34);
+
+  --shadow-raised:
+    7px 7px 18px var(--neu-dark),
+    -7px -7px 18px var(--neu-light),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --shadow-raised-sm:
+    4px 4px 12px var(--neu-dark),
+    -4px -4px 12px var(--neu-light);
+  --shadow-inset:
+    inset 5px 5px 14px var(--neu-dark),
+    inset -5px -5px 14px var(--neu-light);
+  --shadow-inset-sm:
+    inset 3px 3px 8px var(--neu-dark),
+    inset -3px -3px 8px var(--neu-light);
+  --shadow-float: 0 16px 48px rgba(82, 68, 52, 0.14);
+  --shadow: var(--shadow-raised-sm);
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+
+  /* 内容节奏：正文阅读列 / 输入区 / 顶栏共用同一套宽度与左右留白，
+     窗口越宽内容越铺开，不再被固定 740px 收窄。 */
+  --content-max-width: 740px;
+  --content-gutter: 1.5rem;
+
+  --ease-spring: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.12s var(--ease-out);
+  --transition-normal: 0.22s var(--ease-out);
+
+  --code-panel-bg: #2a2622;
+  --code-panel-border: #423c36;
+  --code-panel-text: #e6dfd4;
+  --code-bg: rgba(184, 149, 106, 0.14);
+  --code-text: #8f6340;
+
+  --danger: #c75b5b;
+  --danger-hover: #b04a4a;
+  --danger-light: rgba(199, 91, 91, 0.14);
+
+  --success-bg: #edf5ee;
+  --success-text: #4a7a52;
+  --success-border: rgba(74, 122, 82, 0.28);
+
+  color: var(--text);
+  background-color: var(--bg-base);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: subpixel-antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * 「度量校正面」—— 只提供 ascent/descent，不提供任何字形。
+ *
+ * src 指向 Apple Braille / Zapf Dingbats：两者都不含拉丁与汉字码位，
+ * 所以正文里的所有字符照旧回退给后面的 Newsreader / Noto Serif SC 绘制
+ * （已验证逐字字形偏差 0px），这里只是借用这两个系统字体的
+ * `local()` 解析结果，再被 override 改写成我们需要的度量。
+ *
+ * A−D = 0.70em 是实测出来的最优值：
+ *   A = 85% / D = 15% ⇒ A+D = 1.0em（caret 高度与现状一致）
+ *                     ⇒ A−D = 0.70em（caret 中线落到汉字墨迹中线上）
+ * 扫过 0.68~0.78，0.70 让正文/标题/标题输入框四处的最大偏差最小（0.25px ＝ 亚像素）：
+ *   0.75 → p +0.25 / h1 −0.50 / h2 −0.50 / 标题框 −0.75（最大 0.75）
+ *   0.70 → p +0.25 / h1 +0.25 / h2 +0.25 / 标题框  0.00（最大 0.25）✔
+ * 见参数扫描（0.68~0.78 逐点实测）与端到端验收。
+ *
+ * 非 macOS：两个 local() 都解析不到 ⇒ 该面不可用 ⇒ 家族自动回退到 Newsreader…，
+ * 与改动前完全一致（不会更糟）。
+ */
+@font-face {
+  font-family: 'DocCaretMetrics';
+  src: local('Apple Braille'), local('Zapf Dingbats');
+  ascent-override: 85%;
+  descent-override: 15%;
+  line-gap-override: 0%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  font-size: var(--font-size-root);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(ellipse 130% 90% at 8% -15%, rgba(255, 255, 255, 0.75), transparent 48%),
+    radial-gradient(ellipse 100% 70% at 92% 105%, rgba(210, 190, 165, 0.22), transparent 42%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+@media (max-height: 499px) {
+  body,
+  #app {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+}
+
+/* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(158, 142, 122, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(158, 142, 122, 0.35);
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(158, 142, 122, 0.5);
+}
+
+button {
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  padding: 0.5em 1em;
+  font-size: var(--text-base);
+  font-weight: 600;
+  font-family: var(--font-ui);
+  letter-spacing: 0.01em;
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow-raised-sm);
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-normal),
+    background var(--transition-normal),
+    color var(--transition-normal),
+    border-color var(--transition-normal);
+}
+
+button:hover:not(:disabled) {
+  color: var(--primary-hover);
+  box-shadow:
+    5px 5px 14px var(--neu-dark),
+    -5px -5px 14px var(--neu-light),
+    0 0 0 1px rgba(184, 149, 106, 0.15);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+  box-shadow: var(--shadow-inset-sm);
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--primary-ring);
+  outline-offset: 2px;
+}
+
+button.btn-ghost {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+button.btn-ghost:hover:not(:disabled) {
+  box-shadow: none;
+  border: none;
+  transform: none;
+}
+
+button.btn-ghost:active:not(:disabled) {
+  box-shadow: none;
+  transform: scale(0.92);
+}
+
+input,
+textarea,
+select {
+  font-family: var(--font-input);
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--text);
+  transition:
+    border-color var(--transition-normal),
+    background var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
+  font-weight: 500;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+.ui-focus-ring:focus,
+.ui-focus-ring:focus-visible {
+  border-color: rgba(184, 149, 106, 0.5);
+  box-shadow: var(--shadow-inset-sm), 0 0 0 2px var(--primary-ring);
+}
+
+code {
+  background-color: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+b,
+strong {
+  font-weight: 750;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 750;
+  color: var(--text-heading);
+}
+
+/* ---------------------------------------------------------------- 搜索高亮
+ *
+ * ⌘/Ctrl+F 搜索命中的配色。用 ::highlight() 伪元素而不是给 DOM 包 <mark>：
+ * 预览区与助手消息都是 v-html 渲染的，插元素会和 Vue 的更新打架。
+ *
+ * 这里必须留在全局样式表里 —— ::highlight() 的选择器无法被 scoped 样式命中，
+ * 而文档正文与助手面板各自都需要这套配色。
+ *
+ * ⚠️ 选择器里的名字必须与 `src/utils/text-search.ts` 里的
+ * DOC_BODY_HIGHLIGHT_NAME / ASSISTANT_SEARCH_HIGHLIGHT_NAME 完全一致。
+ * CSS Custom Highlight API **没有浏览器默认样式**：名字对不上时 Range 照样注册成功，
+ * 但一个像素都不画，且不报错、控制台无提示 —— 只能靠像素级验证发现。
+ * 改动名字时，两处必须同时改。
+ */
+::highlight(doc-body-search),
+::highlight(doc-assistant-search) {
+  background-color: var(--search-hit);
+  color: inherit;
+}
+
+::highlight(doc-body-search-active),
+::highlight(doc-assistant-search-active) {
+  background-color: var(--search-hit-active);
+  color: var(--search-hit-active-text);
+}
+
+/* 源码模式（CodeMirror）与富文本（ProseMirror）用自己的装饰机制，
+   两者都用同一个类名承载「普通命中 / 当前命中」。
+   配色与上面的 Highlight 选择器共用同一组令牌，避免两边渐行渐远。 */
+.doc-search-hit {
+  background-color: var(--search-hit);
+  border-radius: 2px;
+}
+
+.doc-search-hit-active {
+  background-color: var(--search-hit-active);
+  border-radius: 2px;
+}
+
+/* Reading content — chat messages, markdown */
+.font-reading {
+  font-family: var(--font-reading);
+  font-weight: 500;
+  color: var(--text-reading);
+  line-height: 1.72;
+  letter-spacing: 0.01em;
+}
+
+/* UI labels — caps, meta */
+.font-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ------------------------------------------------------------ Monaco 查找框
+ *
+ * 现象：低代码「事件代码」编辑器（Monaco）里按 ⌘F 唤出查找框后，把鼠标移到
+ * 右上角的 ✕ 上，tooltip 会盖在 ✕ 上 —— 看起来能点，但 elementFromPoint
+ * 命中的是 tooltip 遮罩，点下去关不掉。
+ *
+ * 成因：Monaco 的 hover 挂在一个 .context-view.monaco-component 里，
+ * 它的 z-index（实测 2576）高于 find-widget，且铺满整个可点区域。
+ *
+ * 修法两条一起用：
+ *   1. 把可见的 find-widget 提到 tooltip 之上（3000 > 2576），保证 ✕ 在视觉上层；
+ *   2. tooltip 的 context-view 不吃指针事件，兜住「位置仍然重叠」的情况，
+ *      这样即便层级关系因 Monaco 版本变化，点击也会穿透到 ✕。
+ *
+ * ⚠️ 两条规则都必须留在全局样式表：Monaco 的 DOM 由编辑器自己挂在内部容器，
+ * scoped 样式无法稳定命中其 .find-widget / .context-view 节点。
+ * 它作用于全站所有 Monaco 实例（事件代码、参数编辑器等），副作用是统一的。
+ */
+.monaco-editor .find-widget.visible {
+  z-index: 3000;
+}
+
+.monaco-editor .context-view.monaco-component:has(> .workbench-hover-container) {
+  pointer-events: none;
+}

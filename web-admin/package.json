@@ -1,0 +1,29 @@
+{
+  "name": "8-forge-ai-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "8-forge-ai 管理后台（纯 Web，SSO 单点登录，与 Electron 客户端无关）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "axios": "^1.21.1",
+    "dompurify": "^3.4.11",
+    "element-plus": "^2.14.8",
+    "marked": "^18.0.5",
+    "vue": "^3.5.35",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.16",
+    "vue-tsc": "^3.3.3"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "./node_modules/app-builder-lib/scheme.json",
+  "appId": "ai.forge8.app",
+  "asar": true,
+  "productName": "8-forge-ai",
+  "directories": {
+    "output": "release/${version}"
+  },
+  "files": [
+    "dist",
+    "dist-electron",
+    "dist-electron/agents/nodegit-worker.cjs",
+    "dist-electron/agents/git-cli/**/*",
+    "electron/agents/git-cli/**/*",
+    "dist-electron/agents/nodegit-node*",
+    "dist-electron/agents/data-backup-worker.mjs",
+    "electron/agents/nodegit-worker.cjs",
+    "electron/agents/data-backup-worker.mjs",
+    "package.json",
+    "node_modules/node-pty/**/*",
+    "node_modules/nodegit/**/*",
+    "node_modules/node-gyp-build/**/*",
+    "node_modules/lodash/**/*",
+    "node_modules/tar-fs/**/*",
+    "node_modules/fs-extra/**/*",
+    "node_modules/graceful-fs/**/*",
+    "node_modules/jsonfile/**/*",
+    "node_modules/universalify/**/*",
+    "node_modules/json5/**/*",
+    "node_modules/@axosoft/nan/**/*"
+  ],
+  "asarUnpack": [
+    "dist-electron/agents/nodegit-worker.cjs",
+    "dist-electron/agents/nodegit-node*",
+    "dist-electron/agents/data-backup-worker.mjs",
+    "electron/agents/nodegit-worker.cjs",
+    "electron/agents/data-backup-worker.mjs",
+    "node_modules/node-pty/**/*",
+    "node_modules/nodegit/**/*",
+    "node_modules/node-gyp-build/**/*",
+    "node_modules/lodash/**/*",
+    "node_modules/tar-fs/**/*",
+    "node_modules/fs-extra/**/*",
+    "node_modules/graceful-fs/**/*",
+    "node_modules/jsonfile/**/*",
+    "node_modules/universalify/**/*",
+    "node_modules/json5/**/*",
+    "node_modules/@axosoft/nan/**/*",
+    "electron/agents/git-cli/**/*",
+    "dist-electron/agents/git-cli/**/*"
+  ],
+  "npmRebuild": false,
+  "mac": {
+    "identity": "-",
+    "hardenedRuntime": false,
+    "extendInfo": {
+      "NSUserNotificationAlertStyle": "alert",
+      "NSAppleEventsUsageDescription": "8-forge-ai 需要在「终端」中执行命令（如安装 Node.js / NVM / Python3 等开发环境依赖）。"
+    },
+    "icon": "build/icon.icns",
+    "target": [
+      "dmg"
+    ],
+    "artifactName": "${productName}-Mac-${version}-${arch}-Installer.${ext}",
+    "extraResources": [
+      {
+        "from": "electron/screenshot/native/scene-bin",
+        "to": ".",
+        "filter": [
+          "scroll-limiter"
+        ]
+      }
+    ]
+  },
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false
+  },
+  "linux": {
+    "icon": "build/icon.png",
+    "target": [
+      "AppImage"
+    ],
+    "artifactName": "${productName}-Linux-${version}.${ext}"
+  },
+  "afterPack": "scripts/after-pack.cjs"
+}

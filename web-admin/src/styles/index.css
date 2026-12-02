@@ -1,0 +1,285 @@
+/**
+ * 管理后台的设计令牌与基础样式。
+ *
+ * 视觉上刻意向 8-forge-ai 客户端靠（暖白底 + 米金色主色，见根项目 src/style.css），
+ * 但**不复用**它的变量文件：那份文件里有大量文档排版 / 光标度量 / 编辑器相关的定义，
+ * 后台一点都用不上，全量引入只会让样式来源变得难以追踪。
+ * 这里只挑后台真正需要的几个语义化令牌，配 element-plus 的 primary 色。
+ */
+
+:root {
+  --font-ui: 'DM Sans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', Consolas, monospace;
+
+  /* 暖白底 / 米金主色：与客户端一致的观感 */
+  --bg-base: #f5f2ec;
+  --bg-elevated: #fbf9f5;
+  --surface: #ffffff;
+  --border: rgba(158, 142, 122, 0.22);
+  --border-strong: rgba(138, 122, 102, 0.34);
+  --text-heading: #1c1814;
+  --text: #2c2722;
+  --text-secondary: #5c544a;
+  --text-muted: #8b8177;
+  --brand: #b8956a;
+  --brand-strong: #9a7d58;
+  --brand-soft: rgba(184, 149, 106, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(82, 68, 52, 0.04), 0 8px 24px rgba(82, 68, 52, 0.06);
+
+  /* element-plus 主题色对齐品牌色 */
+  --el-color-primary: #b8956a;
+  --el-color-primary-light-3: #c9ab88;
+  --el-color-primary-light-5: #d8c1a6;
+  --el-color-primary-light-7: #e6d7c4;
+  --el-color-primary-light-8: #eee3d4;
+  --el-color-primary-light-9: #f7f2ea;
+  --el-color-primary-dark-2: #9a7d58;
+  --el-border-radius-base: 8px;
+  --el-font-family: var(--font-ui);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--brand-strong);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--brand);
+}
+
+/* 代码 / key / 命令这一类的等宽展示，统一走这个类，别在页面里各写一套 */
+.code-text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+/* markdown 详情预览（el-drawer 里渲染 usage_guide） */
+.markdown-body {
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  color: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 1.4em 0 0.6em;
+}
+
+.markdown-body h1 {
+  font-size: 20px;
+}
+
+.markdown-body h2 {
+  font-size: 17px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h3 {
+  font-size: 15px;
+}
+
+.markdown-body h1:first-child,
+.markdown-body h2:first-child,
+.markdown-body h3:first-child {
+  margin-top: 0;
+}
+
+.markdown-body p {
+  margin: 0.7em 0;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.7em 0;
+  padding-left: 1.4em;
+}
+
+.markdown-body li {
+  margin: 0.28em 0;
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: rgba(158, 142, 122, 0.14);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.markdown-body pre {
+  background: #f6f3ed;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 0.9em 0;
+}
+
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.markdown-body blockquote {
+  margin: 0.9em 0;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--brand-soft);
+  color: var(--text-muted);
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.9em 0;
+  font-size: 13px;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--bg-elevated);
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.markdown-body img {
+  max-width: 100%;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.4em 0;
+}
+
+/* 表格横向滚动条：常显且加粗。
+ *
+ * element-plus 自带的横向 bar 是「悬浮才出现」的 6px 半透明细条（.el-scrollbar__bar
+ * 靠 JS 的 v-show 控制 display），屏幕上几乎看不见 —— 表格列一多就会被误认为
+ * 「左右滚不动」。这里只在真正有横向溢出时（el-table 会加上 --scrollable-x）
+ * 强制常显，并把条加粗到 10px，让「还能往右拖」这件事一眼可见。
+ *
+ * 必须用 !important：display 是 v-show 写进 style 属性的行内样式，普通选择器压不住。
+ * 不给无溢出的表格加常显条，否则宽屏下会多出一条横贯表格底部的灰线。
+ */
+.el-table.el-table--scrollable-x .el-table__body-wrapper .el-scrollbar__bar.is-horizontal,
+.el-table.el-table--scrollable-x .el-table__header-wrapper .el-scrollbar__bar.is-horizontal {
+  display: block !important;
+  height: 10px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+  background: rgba(158, 142, 122, 0.1);
+}
+
+/* bar 是 absolute 定位在 body-wrapper 底部的，会盖住最后一行那 10px。
+ * 给滚动容器补同样高度的下内边距，让最后一行始终落在 bar 上方。 */
+.el-table.el-table--scrollable-x .el-table__body-wrapper .el-scrollbar__wrap {
+  padding-bottom: 10px;
+}
+
+/* thumb 是绝对定位在 bar 里的，left/right 归零后要留出一点内缩，避免贴边不好按 */
+.el-table.el-table--scrollable-x .el-table__body-wrapper .el-scrollbar__bar.is-horizontal
+  .el-scrollbar__thumb,
+.el-table.el-table--scrollable-x .el-table__header-wrapper .el-scrollbar__bar.is-horizontal
+  .el-scrollbar__thumb {
+  opacity: 0.55;
+  background: rgba(138, 122, 102, 0.85);
+  border-radius: 5px;
+}
+
+.el-table.el-table--scrollable-x
+  .el-table__body-wrapper
+  .el-scrollbar__bar.is-horizontal
+  .el-scrollbar__thumb:hover,
+.el-table.el-table--scrollable-x
+  .el-table__header-wrapper
+  .el-scrollbar__bar.is-horizontal
+  .el-scrollbar__thumb:hover {
+  opacity: 1;
+}
+
+/* 表格里的行内操作按钮：交给 .row-actions 的 gap 排，清掉 el-button 默认的
+ * margin-left:12px —— 两者会叠加，三个按钮就能撑破固定列宽度（被裁掉一半）。 */
+.row-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
+/* 操作列（fixed="right" 的固定列）单元格内边距收窄：
+ * 三个 link 按钮各 54px + gap 只用得来 8px 的左右留白，用默认的 12px 会把「删除」挤出列外。
+ * el-table 的 td 由组件内部渲染，scoped 样式够不到，所以写在这里。 */
+.el-table td.col-actions .cell,
+.el-table th.col-actions .cell {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+/* 滚动条：细一点，跟暖白底更搭 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(158, 142, 122, 0.32);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(158, 142, 122, 0.5);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

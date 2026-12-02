@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8-forge-ai - 启动中</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #faf9f6;
+        color: #2c2722;
+        font-family:
+          "DM Sans",
+          "Noto Sans SC",
+          "PingFang SC",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        user-select: none;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(
+            ellipse 72% 52% at 50% 42%,
+            rgba(255, 255, 255, 0.82),
+            transparent 58%
+          ),
+          radial-gradient(
+            circle at 18% 12%,
+            rgba(255, 255, 255, 0.96),
+            transparent 24rem
+          ),
+          radial-gradient(
+            circle at 84% 12%,
+            rgba(184, 149, 106, 0.18),
+            transparent 27rem
+          ),
+          radial-gradient(
+            circle at 52% 102%,
+            rgba(210, 190, 165, 0.24),
+            transparent 30rem
+          ),
+          linear-gradient(rgba(158, 142, 122, 0.08) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(158, 142, 122, 0.08) 1px,
+            transparent 1px
+          ),
+          #faf9f6;
+        background-size:
+          auto,
+          auto,
+          auto,
+          auto,
+          18rem 18rem,
+          18rem 18rem,
+          auto;
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      body::before {
+        opacity: 0.45;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+      }
+
+      body::after {
+        background:
+          radial-gradient(
+              circle,
+              rgba(184, 149, 106, 0.42) 0 1.6px,
+              transparent 2px
+            )
+            10% 20% / 100% 100% no-repeat,
+          radial-gradient(
+              circle,
+              rgba(184, 149, 106, 0.32) 0 1.4px,
+              transparent 2px
+            )
+            28% 74% / 100% 100% no-repeat,
+          radial-gradient(
+              circle,
+              rgba(255, 255, 255, 0.9) 0 2px,
+              transparent 2.5px
+            )
+            66% 18% / 100% 100% no-repeat,
+          radial-gradient(
+              circle,
+              rgba(184, 149, 106, 0.34) 0 1.6px,
+              transparent 2px
+            )
+            84% 70% / 100% 100% no-repeat;
+        animation: particles-float 7s ease-in-out infinite alternate;
+      }
+
+      .loading {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        /* min-height: 345px; */
+        text-align: center;
+        -webkit-app-region: drag;
+      }
+
+      .logo-ring {
+        display: grid;
+        place-items: center;
+        width: 6.4rem;
+        height: 6.4rem;
+        border-radius: 2rem;
+        background: linear-gradient(145deg, #ffffff 0%, #f3eee6 100%);
+        box-shadow:
+          10px 10px 28px rgba(168, 150, 130, 0.26),
+          -10px -10px 28px rgba(255, 252, 247, 0.92),
+          inset 0 1px 0 rgba(255, 255, 255, 0.82),
+          0 0 0 1px rgba(158, 142, 122, 0.14);
+        animation: logo-float 2.8s ease-in-out infinite;
+      }
+
+      .logo {
+        width: 4.7rem;
+        height: 4.7rem;
+        border-radius: 1.35rem;
+        object-fit: cover;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 8px 22px rgba(82, 68, 52, 0.12);
+      }
+
+      .title {
+        margin-top: 1.35rem;
+        color: #1c1814;
+        font-size: clamp(35px, 5vw, 54.5px);
+        font-weight: 800;
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+      }
+
+      .title::after {
+        content: "";
+        display: block;
+        width: 0.38rem;
+        height: 0.38rem;
+        margin: 1rem auto 0;
+        border-radius: 50%;
+        background: rgba(184, 149, 106, 0.58);
+        box-shadow: 0 0 16px rgba(184, 149, 106, 0.24);
+      }
+
+      .dots {
+        display: flex;
+        gap: 0.72rem;
+        margin-top: 3.2rem;
+      }
+
+      .dots span {
+        width: 0.72rem;
+        height: 0.72rem;
+        border-radius: 50%;
+        background: #b8956a;
+        box-shadow: 0 0 16px rgba(184, 149, 106, 0.34);
+        animation: dot-pulse 1.25s ease-in-out infinite;
+      }
+
+      .dots span:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+
+      .dots span:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      .text {
+        margin-top: 1.55rem;
+        color: #5c544a;
+        font-size: 18.5px;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+      }
+
+      .progress {
+        position: relative;
+        width: min(21rem, 72vw);
+        height: 0.42rem;
+        margin-top: 2.8rem;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(158, 142, 122, 0.18);
+        box-shadow:
+          inset 3px 3px 8px rgba(168, 150, 130, 0.22),
+          inset -3px -3px 8px rgba(255, 252, 247, 0.8);
+      }
+
+      .progress span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 10%;
+        border-radius: inherit;
+        background: linear-gradient(
+          90deg,
+          #caa97d 0%,
+          #b8956a 55%,
+          #8f6746 100%
+        );
+        box-shadow: 0 0 18px rgba(184, 149, 106, 0.36);
+        transition: width 0.12s linear;
+      }
+
+      .progress span::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.42),
+          transparent
+        );
+        animation: shimmer 1.8s ease-in-out infinite;
+      }
+
+      .percent {
+        margin-top: 1.05rem;
+        color: #857c72;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @keyframes logo-float {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-0.38rem) scale(1.025);
+        }
+      }
+
+      @keyframes dot-pulse {
+        0%,
+        100% {
+          opacity: 0.38;
+          transform: translateY(0) scale(0.82);
+        }
+        50% {
+          opacity: 1;
+          transform: translateY(-0.2rem) scale(1);
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      @keyframes particles-float {
+        from {
+          transform: translate3d(0, 0, 0);
+          opacity: 0.72;
+        }
+        to {
+          transform: translate3d(0.8rem, -0.6rem, 0);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main
+      class="loading"
+      role="status"
+      aria-live="polite"
+      aria-label="8-forge-ai 正在启动"
+    >
+      <div class="logo-ring">
+        <img class="logo" src="./logo.webp" alt="8-forge-ai" />
+      </div>
+      <h1 class="title">8-forge-ai</h1>
+      <div class="dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="text">正在启动应用...</div>
+      <div class="progress" aria-hidden="true">
+        <span id="progressFill"></span>
+      </div>
+      <div class="percent" id="progressPercent">10%</div>
+    </main>
+
+    <script>
+      const progressFill = document.getElementById("progressFill");
+      const progressPercent = document.getElementById("progressPercent");
+      const start = performance.now();
+      const duration = 4800;
+      const minPercent = 10;
+      const maxPercent = 92;
+      let currentPercent = minPercent;
+      let isComplete = false;
+
+      function easeOutCubic(value) {
+        return 1 - Math.pow(1 - value, 3);
+      }
+
+      function updateProgress(now) {
+        const elapsed = Math.min(now - start, duration);
+        const progress = easeOutCubic(elapsed / duration);
+        const percent = Math.round(
+          minPercent + (maxPercent - minPercent) * progress,
+        );
+        currentPercent = percent;
+
+        progressFill.style.width = `${percent}%`;
+        progressPercent.textContent = `${percent}%`;
+
+        if (!isComplete && elapsed < duration) {
+          requestAnimationFrame(updateProgress);
+        }
+      }
+
+      function completeProgress() {
+        if (isComplete) return;
+        isComplete = true;
+        const startPercent = currentPercent;
+        const completeStart = performance.now();
+        const completeDuration = 260;
+
+        function updateCompleteProgress(now) {
+          const elapsed = Math.min(now - completeStart, completeDuration);
+          const progress = easeOutCubic(elapsed / completeDuration);
+          const percent = Math.round(startPercent + (100 - startPercent) * progress);
+
+          progressFill.style.width = `${percent}%`;
+          progressPercent.textContent = `${percent}%`;
+
+          if (elapsed < completeDuration) {
+            requestAnimationFrame(updateCompleteProgress);
+          }
+        }
+
+        requestAnimationFrame(updateCompleteProgress);
+      }
+
+      window.completeStartupProgress = completeProgress;
+
+      requestAnimationFrame(updateProgress);
+    </script>
+  </body>
+</html>

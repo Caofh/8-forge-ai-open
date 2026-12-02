@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+dist-electron
+release
+*.local
+
+# 随包使用的 Node 解释器（约 108 MB，超过 GitHub 单文件 100 MB 限制，不入库）。
+# 由 scripts/fetch-node.cjs 在构建时按目标架构下载，见 vite.config.ts 的 copyNodegitNodeBinary。
+resources/node/
+
+# Editor directories and files
+.vscode/
+.debug.env
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# lockfile
+package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+yarn.lock
+bun.lock
+*.tsbuildinfo
+
+# 滚动截屏的原生限速器编译产物（由 scripts/build-scroll-limiter.sh 在打包前生成）
+electron/screenshot/native/scene-bin/

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!--
+      'unsafe-eval' 是「页面初始化代码」需要的：低代码里用户写的 JS（初始化代码、
+      模块事件）要在渲染层真正执行才能看到效果，而 `new Function(...)` 属于 eval 范畴，
+      没有它的话画布上永远看不到初始化代码写入基座的结果。
+      预览 / 产物是另外落盘的 HTML，不受这份 CSP 约束。
+
+      `https:` / `http:` 是「页面设置 → Script 外链」需要的：那些地址是用户在面板里
+      配的第三方 JS（jquery.min.js、echarts.min.js…，也常是内网的 http 地址），
+      要在渲染层里真正加载一次，代码里的 `$` / `echarts` 才有值。不放行的话，
+      面板上只会显示「加载失败」、控制台先说一句 CSP 拒绝 —— 而地址本身完全正确。
+      只放行这两套协议（不含 data: / blob:），且脚本域仍由用户显式配置。
+    -->
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https: http:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com;" />
+    <title>8-forge-ai</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
